@@ -133,29 +133,30 @@ export default function Assessment() {
   const isPageComplete = currentQuestions.every(q => answers[q.id] !== undefined);
 
   return (
-    <div className="min-h-screen flex flex-col bg-muted/10">
+    <div className="min-h-screen flex flex-col bg-grid-pattern">
       <Navbar />
       
       {/* Progress Header */}
-      <div className="w-full bg-background border-b sticky top-16 z-40 shadow-sm">
-        <div className="h-1.5 w-full bg-muted overflow-hidden">
+      <div className="w-full bg-white/80 backdrop-blur-md border-b border-border/40 sticky top-20 z-40">
+        <div className="h-2 w-full bg-secondary overflow-hidden">
           <motion.div 
             className="h-full bg-primary"
             initial={{ width: 0 }}
             animate={{ width: `${progress}%` }}
-            transition={{ duration: 0.3 }}
+            transition={{ duration: 0.5, ease: "easeInOut" }}
           />
         </div>
-        <div className="container mx-auto px-4 py-3 flex justify-between text-sm font-medium text-muted-foreground">
+        <div className="container mx-auto px-4 py-4 flex justify-between text-sm font-bold text-muted-foreground uppercase tracking-wider">
           <span>Page {currentPage + 1} of {totalPages}</span>
           <span className="flex items-center gap-2">
-            {Object.keys(answers).length} / {MOCK_QUESTIONS.length} Answered
+            <span className="text-foreground">{Object.keys(answers).length}</span> / {MOCK_QUESTIONS.length} Answered
           </span>
         </div>
       </div>
 
-      <main className="flex-1 flex flex-col items-center p-4 py-8 md:py-12">
-        <div className="w-full max-w-4xl relative">
+      <main className="flex-1 flex flex-col items-center p-4 py-12 relative">
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-orange-50/40 via-transparent to-transparent opacity-80 z-0 pointer-events-none" />
+        <div className="w-full max-w-4xl relative z-10">
           <AnimatePresence mode="wait">
             <motion.div
               key={currentPage}
@@ -163,7 +164,7 @@ export default function Assessment() {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -20 }}
               transition={{ duration: 0.4 }}
-              className="w-full flex flex-col gap-6 md:gap-8"
+              className="w-full flex flex-col gap-8"
             >
               {currentQuestions.map((question, index) => {
                 const questionNumber = currentPage * QUESTIONS_PER_PAGE + index + 1;
@@ -172,40 +173,42 @@ export default function Assessment() {
                 return (
                   <div 
                     key={question.id} 
-                    className={`bg-card rounded-2xl shadow-sm border p-6 md:p-10 transition-all duration-300 ${
-                      isAnswered ? "border-primary/20 bg-primary/[0.02]" : "border-border hover:border-primary/30"
+                    className={`bg-white rounded-[2rem] shadow-sm border p-8 md:p-12 transition-all duration-300 ${
+                      isAnswered ? "border-orange-200/50 bg-orange-50/10" : "border-border/50 hover:border-orange-200/50 hover:shadow-md"
                     }`}
                   >
-                    <div className="flex gap-4 items-start mb-8">
-                      <div className={`flex-shrink-0 w-8 h-8 rounded-full flex items-center justify-center font-bold text-sm transition-colors ${
-                        isAnswered ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground"
+                    <div className="flex gap-5 items-start mb-10">
+                      <div className={`flex-shrink-0 w-10 h-10 rounded-2xl flex items-center justify-center font-bold text-base transition-colors ${
+                        isAnswered ? "bg-primary text-primary-foreground shadow-md shadow-orange-500/20" : "bg-secondary text-muted-foreground"
                       }`}>
-                        {isAnswered ? <CheckCircle2 className="w-5 h-5" /> : questionNumber}
+                        {isAnswered ? <CheckCircle2 className="w-6 h-6" /> : questionNumber}
                       </div>
-                      <h2 className="text-xl md:text-2xl font-medium leading-relaxed mt-0.5">
+                      <h2 className="text-2xl md:text-3xl font-bold leading-tight text-foreground tracking-tight">
                         {question.text}
                       </h2>
                     </div>
                     
-                    <div className="flex flex-col sm:flex-row justify-between gap-3 md:gap-4 pl-0 sm:pl-12">
+                    <div className="flex flex-col sm:flex-row justify-between gap-4 md:gap-5 pl-0 sm:pl-16">
                       {OPTIONS.map((opt) => {
                         const isSelected = answers[question.id] === opt.value;
                         return (
                           <button
                             key={opt.value}
                             onClick={() => handleSelect(question.id, opt.value)}
-                            className={`flex-1 py-3 px-2 rounded-xl border-2 transition-all duration-200 flex flex-col items-center gap-2 group ${
+                            className={`flex-1 py-4 px-3 rounded-2xl border-2 transition-all duration-300 flex flex-col items-center gap-3 group ${
                               isSelected 
-                                ? "border-primary bg-primary/10 text-primary" 
-                                : "border-muted bg-background hover:border-primary/40 hover:bg-muted/30 text-foreground"
+                                ? "border-primary bg-orange-50" 
+                                : "border-border/50 bg-white hover:border-orange-300/50 hover:bg-orange-50/30 hover:-translate-y-1 hover:shadow-sm"
                             }`}
                           >
-                            <div className={`w-5 h-5 rounded-full border-2 flex items-center justify-center ${
-                              isSelected ? "border-primary" : "border-muted-foreground/30 group-hover:border-primary/40"
+                            <div className={`w-6 h-6 rounded-full border-2 flex items-center justify-center transition-colors ${
+                              isSelected ? "border-primary" : "border-muted-foreground/30 group-hover:border-primary/50"
                             }`}>
-                              {isSelected && <div className="w-2.5 h-2.5 rounded-full bg-primary" />}
+                              {isSelected && <motion.div layoutId={`dot-${question.id}`} className="w-3 h-3 rounded-full bg-primary" />}
                             </div>
-                            <span className="text-xs md:text-sm font-medium text-center">{opt.label}</span>
+                            <span className={`text-sm font-bold text-center ${isSelected ? "text-primary" : "text-muted-foreground group-hover:text-foreground"}`}>
+                              {opt.label}
+                            </span>
                           </button>
                         );
                       })}
@@ -218,25 +221,25 @@ export default function Assessment() {
         </div>
         
         {/* Navigation Controls */}
-        <div className="w-full max-w-4xl flex justify-between mt-12 mb-8 bg-card p-4 rounded-2xl border shadow-sm sticky bottom-4 z-40">
+        <div className="w-full max-w-4xl flex justify-between mt-12 mb-8 bg-white p-5 rounded-full border border-border/50 shadow-lg sticky bottom-6 z-40">
           <button
             onClick={handlePrevious}
             disabled={currentPage === 0}
-            className="inline-flex items-center justify-center text-sm font-medium transition-colors focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50 text-muted-foreground hover:text-foreground h-12 px-6 py-2 rounded-full hover:bg-muted"
+            className="inline-flex items-center justify-center font-bold transition-all focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50 text-muted-foreground hover:text-foreground h-14 px-8 rounded-full hover:bg-secondary"
           >
-            <ArrowLeft className="mr-2 h-4 w-4" /> Previous Page
+            <ArrowLeft className="mr-3 h-5 w-5" /> Previous
           </button>
           
           <button
             onClick={handleNext}
             disabled={!isPageComplete}
-            className={`inline-flex items-center justify-center text-sm font-medium transition-all focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50 h-12 px-8 py-2 rounded-full shadow-sm ${
+            className={`inline-flex items-center justify-center text-base font-bold transition-all focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50 h-14 px-10 rounded-full ${
               isPageComplete 
-                ? "bg-primary text-primary-foreground hover:bg-primary/90 hover:scale-105" 
-                : "bg-muted text-muted-foreground"
+                ? "bg-primary text-primary-foreground shadow-lg shadow-orange-500/25 hover:shadow-xl hover:shadow-orange-500/30 hover:-translate-y-0.5" 
+                : "bg-secondary text-muted-foreground"
             }`}
           >
-            {currentPage === totalPages - 1 ? "Complete Assessment" : "Next Page"} <ArrowRight className="ml-2 h-4 w-4" />
+            {currentPage === totalPages - 1 ? "Complete Assessment" : "Next Page"} <ArrowRight className="ml-3 h-5 w-5" />
           </button>
         </div>
       </main>

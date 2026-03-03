@@ -6,48 +6,55 @@ import { motion } from "framer-motion";
 
 export default function Instructions() {
   return (
-    <div className="min-h-screen flex flex-col bg-muted/10">
+    <div className="min-h-screen flex flex-col bg-grid-pattern">
       <Navbar />
-      <main className="flex-1 flex items-center justify-center py-12 px-4">
+      <main className="flex-1 flex items-center justify-center py-12 px-4 relative">
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-orange-50/40 via-transparent to-transparent opacity-80 z-0" />
         <motion.div 
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          className="max-w-2xl w-full bg-card rounded-2xl shadow-lg border p-8 md:p-12"
+          className="max-w-2xl w-full bg-white rounded-[2rem] shadow-xl border border-border/50 p-8 md:p-14 relative z-10"
         >
-          <div className="text-center mb-8">
-            <h1 className="text-3xl font-bold mb-3">Before You Begin</h1>
-            <p className="text-muted-foreground">Read these quick instructions to get the most accurate results.</p>
+          <div className="text-center mb-10">
+            <h1 className="text-4xl font-bold mb-4 tracking-tight">Before You Begin</h1>
+            <p className="text-lg text-muted-foreground font-medium">Read these quick instructions to get the most accurate results.</p>
           </div>
           
-          <div className="space-y-6 mb-10">
-            <div className="flex gap-4 p-4 rounded-xl bg-blue-50/50 border border-blue-100 dark:bg-blue-950/20 dark:border-blue-900">
-              <Clock className="h-6 w-6 text-blue-500 shrink-0 mt-0.5" />
+          <div className="space-y-6 mb-12">
+            <div className="flex gap-5 p-6 rounded-2xl bg-white border border-border/50 shadow-sm hover:shadow-md transition-shadow">
+              <div className="h-12 w-12 rounded-xl bg-orange-50 flex items-center justify-center shrink-0">
+                <Clock className="h-6 w-6 text-orange-500" />
+              </div>
               <div>
-                <h3 className="font-medium text-foreground mb-1">Time Commitment</h3>
-                <p className="text-sm text-muted-foreground">The assessment takes approximately 10–15 minutes to complete. Please ensure you have enough uninterrupted time.</p>
+                <h3 className="font-bold text-lg text-foreground mb-1">Time Commitment</h3>
+                <p className="text-muted-foreground font-medium leading-relaxed">The assessment takes approximately 10–15 minutes to complete. Please ensure you have enough uninterrupted time.</p>
               </div>
             </div>
             
-            <div className="flex gap-4 p-4 rounded-xl bg-green-50/50 border border-green-100 dark:bg-green-950/20 dark:border-green-900">
-              <CheckCircle2 className="h-6 w-6 text-green-500 shrink-0 mt-0.5" />
+            <div className="flex gap-5 p-6 rounded-2xl bg-white border border-border/50 shadow-sm hover:shadow-md transition-shadow">
+              <div className="h-12 w-12 rounded-xl bg-orange-50 flex items-center justify-center shrink-0">
+                <CheckCircle2 className="h-6 w-6 text-orange-500" />
+              </div>
               <div>
-                <h3 className="font-medium text-foreground mb-1">Answer Format</h3>
-                <p className="text-sm text-muted-foreground">Most questions use a 5-point scale from "Strongly Disagree" to "Strongly Agree". Try not to overthink your responses.</p>
+                <h3 className="font-bold text-lg text-foreground mb-1">Answer Format</h3>
+                <p className="text-muted-foreground font-medium leading-relaxed">Most questions use a 5-point scale from "Strongly Disagree" to "Strongly Agree". Try not to overthink your responses.</p>
               </div>
             </div>
             
-            <div className="flex gap-4 p-4 rounded-xl bg-amber-50/50 border border-amber-100 dark:bg-amber-950/20 dark:border-amber-900">
-              <AlertCircle className="h-6 w-6 text-amber-500 shrink-0 mt-0.5" />
+            <div className="flex gap-5 p-6 rounded-2xl bg-white border border-border/50 shadow-sm hover:shadow-md transition-shadow">
+              <div className="h-12 w-12 rounded-xl bg-orange-50 flex items-center justify-center shrink-0">
+                <AlertCircle className="h-6 w-6 text-orange-500" />
+              </div>
               <div>
-                <h3 className="font-medium text-foreground mb-1">Be Honest</h3>
-                <p className="text-sm text-muted-foreground">There are no right or wrong answers. The most accurate career matches come from answering exactly how you feel, not how you think you should answer.</p>
+                <h3 className="font-bold text-lg text-foreground mb-1">Be Honest</h3>
+                <p className="text-muted-foreground font-medium leading-relaxed">There are no right or wrong answers. The most accurate career matches come from answering exactly how you feel, not how you think you should answer.</p>
               </div>
             </div>
           </div>
           
-          <div className="flex justify-center pt-4 border-t">
+          <div className="flex justify-center pt-8 border-t border-border/50">
             <Link href="/assessment">
-              <button className="inline-flex items-center justify-center whitespace-nowrap text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 bg-primary text-primary-foreground shadow hover:bg-primary/90 h-12 px-8 py-2 rounded-full w-full sm:w-auto text-lg">
+              <button className="inline-flex items-center justify-center whitespace-nowrap font-bold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 bg-primary text-primary-foreground hover:bg-primary/90 h-14 px-10 py-2 rounded-full w-full sm:w-auto text-lg shadow-lg shadow-orange-500/25 hover:shadow-xl hover:shadow-orange-500/30 hover:-translate-y-0.5">
                 Begin Assessment <ArrowRight className="ml-2 h-5 w-5" />
               </button>
             </Link>
