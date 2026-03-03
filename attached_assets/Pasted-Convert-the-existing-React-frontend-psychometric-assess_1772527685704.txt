@@ -1,0 +1,206 @@
+Convert the existing React frontend (psychometric assessment app) into a fully functional full-stack application using Django REST Framework and PostgreSQL.
+
+Do NOT redesign UI. Only implement backend logic and connect APIs properly.
+
+🔹 BACKEND REQUIREMENTS (Django + DRF)
+
+Create a Django project with one app named assessment.
+
+Use:
+
+Django REST Framework
+
+PostgreSQL
+
+CORS enabled
+
+Clean modular structure
+
+1️⃣ Models
+
+Create the following models:
+
+DimensionType
+
+name (interest, personality, strength, value)
+
+Dimension
+
+name (Realistic, Investigative, Extraversion, Analytical, etc.)
+
+code (R, I, A, etc.)
+
+dimension_type (FK)
+
+description (optional)
+
+Question
+
+text
+
+dimension (FK)
+
+weight (default=1)
+
+order_index
+
+is_active
+
+AssessmentSubmission
+
+user_name
+
+user_email
+
+created_at
+
+completed (boolean)
+
+Answer
+
+submission (FK)
+
+question (FK)
+
+score_value (1–5)
+
+AssessmentResult
+
+submission (OneToOne)
+
+scores_json (JSONField)
+
+normalized_scores_json (JSONField)
+
+top_dimensions_json (JSONField)
+
+created_at
+
+2️⃣ Scoring Engine
+
+Create a separate file:
+
+assessment/services/scoring_engine.py
+
+Logic:
+
+Accumulate raw scores per dimension
+
+Calculate max possible score per dimension
+
+Normalize scores to percentage
+
+Sort and identify top 2 dimensions per category
+
+Return structured JSON
+
+Do NOT write scoring logic inside views.
+
+3️⃣ Career Engine
+
+Create:
+
+assessment/services/career_engine.py
+
+Define static career mapping structure:
+
+interest_weights
+
+personality_weights
+
+strength_weights
+
+Implement weighted match calculation:
+
+Final Score =
+(interest_match * 0.6) +
+(personality_match * 0.25) +
+(strength_match * 0.15)
+
+Return top 5 careers sorted by match %.
+
+4️⃣ API Endpoints
+
+Create these endpoints:
+
+GET /api/questions/
+→ Returns all active questions grouped by dimension
+
+POST /api/submissions/
+→ Creates new submission
+
+POST /api/submit-answers/
+→ Accepts:
+{
+submission_id,
+answers: [
+{question_id, score_value}
+]
+}
+
+→ Triggers scoring engine
+→ Stores AssessmentResult
+→ Returns:
+
+{
+scores,
+normalized_scores,
+top_dimensions,
+career_matches
+}
+
+GET /api/results/<submission_id>/
+→ Returns full result object
+
+🔹 FRONTEND INTEGRATION (React)
+
+Now modify existing React app:
+
+Replace dummy questions with API call to /api/questions/
+
+On assessment submit:
+
+Create submission
+
+Send answers to /api/submit-answers/
+
+Store returned result in state
+
+Pass real normalized scores into radar charts
+
+Display real career match cards
+
+Use Axios for API calls.
+
+Add loading states and error handling.
+
+🔹 ADDITIONAL REQUIREMENTS
+
+Validate incomplete submissions
+
+Prevent duplicate submission
+
+Handle edge cases
+
+Keep clean folder structure
+
+Use environment variables for API base URL
+
+Enable CORS for localhost:3000
+
+🔹 IMPORTANT
+
+Do not overengineer.
+Do not add authentication.
+Keep it deterministic.
+Keep code modular and readable.
+
+🎯 What This Will Generate
+
+After running this prompt, you will have:
+
+✔ Working Django backend
+✔ Functional scoring engine
+✔ Career match logic
+✔ React connected to real APIs
+✔ Radar charts using real data
