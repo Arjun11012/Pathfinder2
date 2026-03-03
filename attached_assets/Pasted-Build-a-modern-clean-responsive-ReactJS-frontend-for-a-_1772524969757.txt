@@ -1,0 +1,232 @@
+Build a modern, clean, responsive ReactJS frontend for a Psychometric Career Assessment Web Application.
+
+This is design-only. Do NOT implement backend logic. Use dummy data where needed.
+
+Tech Requirements:
+
+React (functional components)
+
+TailwindCSS for styling
+
+Recharts for radar charts
+
+React Router for navigation
+
+Fully responsive (mobile + desktop)
+
+Clean, minimal, professional UI (similar to Notion + Coursera style)
+
+Use soft shadows, rounded-xl cards, proper spacing
+
+Pages to Create
+1️⃣ Landing Page (/)
+
+Hero Section:
+
+Headline: “Discover Your Ideal Career Path”
+
+Subheading: “Take a scientifically designed psychometric assessment based on interests, personality, strengths, and values.”
+
+CTA Button: “Start Assessment”
+
+Sections:
+
+How It Works (3-step cards)
+
+Answer Questions
+
+Get Detailed Analysis
+
+Explore Career Matches
+
+Features Grid:
+
+Interest Profiling
+
+Personality Insights
+
+Strength Mapping
+
+Career Recommendations
+
+Footer with simple links
+
+Design:
+
+Centered layout
+
+Large typography
+
+Gradient accent color
+
+Clean white background
+
+2️⃣ Instructions Page (/instructions)
+
+Card layout explaining:
+
+Duration: ~10–15 minutes
+
+5-point Likert scale
+
+Answer honestly
+
+No right or wrong answers
+
+Button:
+
+“Begin Assessment”
+
+3️⃣ Assessment Page (/assessment)
+
+Design only. Use mock questions.
+
+Layout:
+
+Progress bar at top (e.g., 25%)
+
+Question card in center
+
+Display 1 question at a time
+
+5 Likert options styled as selectable buttons:
+
+Strongly Disagree
+
+Disagree
+
+Neutral
+
+Agree
+
+Strongly Agree
+
+Buttons:
+
+Previous
+
+Next
+
+Design:
+
+Large readable typography
+
+Centered card
+
+Smooth hover effects
+
+Animated progress transition
+
+4️⃣ Results Page (/results)
+
+Use dummy static data.
+
+Sections:
+
+🧭 Interest Profile (RIASEC Radar Chart)
+
+Radar chart with:
+
+Realistic
+
+Investigative
+
+Artistic
+
+Social
+
+Enterprising
+
+Conventional
+
+🧠 Personality Profile (Big Five Radar)
+
+Second radar chart.
+
+💪 Top Strengths
+
+Display as badges or cards.
+
+💎 Core Values
+
+Display as horizontal tags.
+
+🚀 Career Matches
+
+Card grid:
+Each card shows:
+
+Career Name
+
+Match Percentage (e.g., 78%)
+
+Small tag list (Why it fits)
+
+“View Details” button
+
+Design:
+
+Clean cards
+
+Subtle shadow
+
+Professional layout
+
+Section dividers
+
+Global UI Guidelines
+
+Use consistent spacing (8px scale)
+
+Rounded corners (rounded-xl)
+
+Soft shadow-md
+
+Smooth hover animations
+
+Mobile-first responsive layout
+
+Sticky navbar
+
+Modern font (Inter or similar)
+
+Component Structure
+
+Create reusable components:
+
+Navbar
+
+Footer
+
+QuestionCard
+
+LikertScale
+
+ProgressBar
+
+RadarChartComponent
+
+CareerCard
+
+SectionContainer
+
+Important
+
+Use dummy static data
+
+Do NOT connect backend
+
+Focus purely on UI/UX
+
+Keep code clean and modular
+
+🎯 What This Will Generate
+
+You’ll get:
+
+✔ Complete page structure
+✔ Navigation flow
+✔ UI skeleton
+✔ Ready-to-connect components
+
+Then later we plug Django APIs into it.
