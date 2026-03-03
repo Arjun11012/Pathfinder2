@@ -6,11 +6,32 @@ import { ArrowLeft, ArrowRight } from "lucide-react";
 
 // Mock data
 const MOCK_QUESTIONS = [
-  { id: 1, text: "I enjoy organizing data and finding patterns in complex information." },
-  { id: 2, text: "I prefer working in dynamic environments rather than structured routines." },
-  { id: 3, text: "I find satisfaction in helping others solve their personal problems." },
-  { id: 4, text: "I am drawn to creative expression and artistic endeavors." },
-  { id: 5, text: "I like taking charge of projects and leading teams toward a goal." },
+  // Interests (RIASEC)
+  { id: 1, text: "I enjoy working with tools, machines, or equipment to build or fix things." },
+  { id: 2, text: "I enjoy solving complex scientific or mathematical problems that require deep thinking." },
+  { id: 3, text: "I enjoy creating art, music, writing, or other forms of creative expression." },
+  { id: 4, text: "I enjoy helping people solve their problems or overcome challenges." },
+  { id: 5, text: "I enjoy leading teams and taking charge of projects to achieve goals." },
+  { id: 6, text: "I enjoy organizing data, maintaining accurate records, and managing details." },
+  
+  // Personality
+  { id: 7, text: "I feel energized when I'm around other people and enjoy social interactions." },
+  { id: 8, text: "I am naturally sympathetic and can easily understand others' feelings and perspectives." },
+  { id: 9, text: "I remain calm and composed even in stressful or challenging situations." },
+  { id: 10, text: "I am highly organized and like to plan ahead to ensure everything is done properly." },
+  { id: 11, text: "I actively seek out new experiences and enjoy learning about unfamiliar topics." },
+
+  // Strengths
+  { id: 12, text: "I am skilled at breaking down complex problems into smaller parts and finding logical solutions." },
+  { id: 13, text: "I can easily visualize three-dimensional objects and understand spatial relationships." },
+  { id: 14, text: "People find it easy to talk to me, and I build rapport quickly with others." },
+  { id: 15, text: "I frequently come up with original ideas and innovative solutions to problems." },
+
+  // Values
+  { id: 16, text: "It is important to me to accomplish challenging goals and see tangible results from my work." },
+  { id: 17, text: "I prefer having the freedom to make my own decisions without constant supervision." },
+  { id: 18, text: "I want my work to contribute to making the world a better place and helping others." },
+  { id: 19, text: "Job stability, steady income, and long-term security are top priorities for me." }
 ];
 
 const OPTIONS = [
