@@ -1,10 +1,19 @@
 import { drizzle } from "drizzle-orm/node-postgres";
 import { dimensionTypes, dimensions, questions } from "@shared/schema";
 
-async function seed() {
+export async function ensureSeeded() {
   if (!process.env.DATABASE_URL) throw new Error("DATABASE_URL not set");
   const db = drizzle(process.env.DATABASE_URL);
+  const existing = await db.select().from(questions).limit(1);
+  if (existing.length > 0) {
+    console.log("Database already seeded, skipping.");
+    return;
+  }
+  console.log("Database empty, auto-seeding...");
+  await seedDatabase(db);
+}
 
+async function seedDatabase(db: ReturnType<typeof drizzle>) {
   const typeRows = await db.insert(dimensionTypes).values([
     { name: "interest" },
     { name: "personality" },
@@ -118,7 +127,14 @@ async function seed() {
   console.log(`  ${typeRows.length} dimension types`);
   console.log(`  ${dimRows.length} dimensions`);
   console.log(`  ${questionData.length} questions`);
-  process.exit(0);
 }
 
-seed().catch(err => { console.error("Seed failed:", err); process.exit(1); });
+const isDirectRun = process.argv[1]?.includes("seed");
+if (isDirectRun) {
+  (async () => {
+    if (!process.env.DATABASE_URL) throw new Error("DATABASE_URL not set");
+    const db = drizzle(process.env.DATABASE_URL);
+    await seedDatabase(db);
+    process.exit(0);
+  })().catch(err => { console.error("Seed failed:", err); process.exit(1); });
+}
