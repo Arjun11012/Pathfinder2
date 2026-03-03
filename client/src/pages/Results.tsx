@@ -1,64 +1,98 @@
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { RadarChartComponent } from "@/components/RadarChartComponent";
-import { CheckCircle2, ChevronRight, Award, Compass, Star } from "lucide-react";
+import { CheckCircle2, ChevronRight, Award, Compass, Star, Loader2 } from "lucide-react";
 import { motion } from "framer-motion";
+import { useSearch } from "wouter";
+import { useQuery } from "@tanstack/react-query";
 
-// Dummy Data
-const riasecData = [
-  { subject: 'Realistic', A: 45, fullMark: 100 },
-  { subject: 'Investigative', A: 85, fullMark: 100 },
-  { subject: 'Artistic', A: 65, fullMark: 100 },
-  { subject: 'Social', A: 70, fullMark: 100 },
-  { subject: 'Enterprising', A: 60, fullMark: 100 },
-  { subject: 'Conventional', A: 40, fullMark: 100 },
-];
+interface ResultData {
+  scores: Record<string, Record<string, number>>;
+  normalizedScores: Record<string, Record<string, number>>;
+  topDimensions: Record<string, string[]>;
+  careerMatches: {
+    name: string;
+    description: string;
+    matchPercentage: number;
+    tags: string[];
+  }[];
+}
 
-const bigFiveData = [
-  { subject: 'Openness', A: 80, fullMark: 100 },
-  { subject: 'Conscientiousness', A: 75, fullMark: 100 },
-  { subject: 'Extraversion', A: 55, fullMark: 100 },
-  { subject: 'Agreeableness', A: 65, fullMark: 100 },
-  { subject: 'Neuroticism', A: 35, fullMark: 100 },
-];
-
-const strengths = [
-  "Analytical Thinking", 
-  "Problem Solving", 
-  "Empathy", 
-  "Adaptability"
-];
-
-const values = ["Intellectual Stimulation", "Autonomy", "Helping Others", "Innovation"];
-
-const careers = [
-  {
-    title: "Data Scientist",
-    match: 92,
-    tags: ["Investigative", "Analytical", "High Demand"],
-    desc: "Extracts meaning from complex data sets using statistical methodology."
-  },
-  {
-    title: "UX Researcher",
-    match: 88,
-    tags: ["Investigative", "Social", "Creative"],
-    desc: "Studies target users to collect and analyze data that helps inform product design."
-  },
-  {
-    title: "Clinical Psychologist",
-    match: 85,
-    tags: ["Social", "Investigative", "Empathetic"],
-    desc: "Diagnoses and treats mental, emotional, and behavioral disorders."
-  },
-  {
-    title: "Product Manager",
-    match: 81,
-    tags: ["Enterprising", "Analytical", "Leadership"],
-    desc: "Guides the success of a product and leads the cross-functional team."
-  }
-];
+function buildRadarData(scores: Record<string, number>) {
+  return Object.entries(scores).map(([subject, value]) => ({
+    subject,
+    A: value,
+    fullMark: 100,
+  }));
+}
 
 export default function Results() {
+  const search = useSearch();
+  const params = new URLSearchParams(search);
+  const submissionId = params.get("sid");
+
+  const { data, isLoading, error } = useQuery<ResultData>({
+    queryKey: [`/api/results/${submissionId}`],
+    enabled: !!submissionId,
+  });
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen flex flex-col bg-grid-pattern">
+        <Navbar />
+        <main className="flex-1 flex items-center justify-center">
+          <div className="text-center">
+            <Loader2 className="h-12 w-12 animate-spin text-primary mx-auto mb-4" />
+            <p className="text-lg text-muted-foreground font-medium">Analyzing your responses...</p>
+          </div>
+        </main>
+      </div>
+    );
+  }
+
+  if (error || !data) {
+    return (
+      <div className="min-h-screen flex flex-col bg-grid-pattern">
+        <Navbar />
+        <main className="flex-1 flex items-center justify-center">
+          <div className="text-center p-8">
+            <h2 className="text-2xl font-bold mb-4">Results Not Found</h2>
+            <p className="text-muted-foreground">Please complete the assessment first.</p>
+          </div>
+        </main>
+      </div>
+    );
+  }
+
+  const interestScores = data.normalizedScores.interest || {};
+  const personalityScores = data.normalizedScores.personality || {};
+  const strengthScores = data.normalizedScores.strength || {};
+  const valueScores = data.normalizedScores.value || {};
+
+  const riasecData = buildRadarData(interestScores);
+  const bigFiveData = buildRadarData(personalityScores);
+
+  const topInterests = data.topDimensions.interest || [];
+  const topPersonality = data.topDimensions.personality || [];
+
+  const topStrengths = Object.entries(strengthScores)
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 5)
+    .map(([name]) => name);
+
+  const topValues = Object.entries(valueScores)
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 4)
+    .map(([name]) => name);
+
+  const interestSummary = topInterests.length >= 2
+    ? `Your profile indicates a strong inclination towards ${topInterests[0]} and ${topInterests[1]} environments.`
+    : "Your interest profile has been calculated.";
+
+  const personalitySummary = topPersonality.length >= 2
+    ? `High ${topPersonality[0]} and ${topPersonality[1]} suggest you excel in structured yet innovative roles.`
+    : "Your personality profile has been calculated.";
+
   return (
     <div className="min-h-screen flex flex-col bg-grid-pattern">
       <Navbar />
@@ -74,14 +108,13 @@ export default function Results() {
           <div className="inline-flex items-center rounded-full bg-green-50 border border-green-200/50 text-green-600 px-4 py-1.5 text-sm font-bold mb-6 shadow-sm">
             <CheckCircle2 className="w-4 h-4 mr-2" /> Assessment Complete
           </div>
-          <h1 className="text-4xl md:text-6xl font-bold mb-4 tracking-tight">Your Professional Profile</h1>
+          <h1 data-testid="text-results-title" className="text-4xl md:text-6xl font-bold mb-4 tracking-tight">Your Professional Profile</h1>
           <p className="text-muted-foreground text-lg md:text-xl max-w-2xl mx-auto font-medium leading-relaxed">
             Based on your responses, we've generated a comprehensive analysis of your psychological profile and ideal career paths.
           </p>
         </motion.div>
 
         <div className="grid lg:grid-cols-2 gap-8 mb-16 relative z-10">
-          {/* RIASEC Chart */}
           <motion.div 
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
@@ -96,11 +129,10 @@ export default function Results() {
             </div>
             <RadarChartComponent data={riasecData} color="#f97316" />
             <p className="text-base text-muted-foreground mt-6 text-center font-medium">
-              Your profile indicates a strong inclination towards Investigative and Social environments.
+              {interestSummary}
             </p>
           </motion.div>
 
-          {/* Big Five Chart */}
           <motion.div 
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
@@ -115,12 +147,11 @@ export default function Results() {
             </div>
             <RadarChartComponent data={bigFiveData} color="#f97316" />
             <p className="text-base text-muted-foreground mt-6 text-center font-medium">
-              High Openness and Conscientiousness suggest you excel in structured yet innovative roles.
+              {personalitySummary}
             </p>
           </motion.div>
         </div>
 
-        {/* Strengths & Values */}
         <div className="grid md:grid-cols-2 gap-8 mb-20 relative z-10">
           <motion.div 
             initial={{ opacity: 0, y: 20 }}
@@ -135,8 +166,8 @@ export default function Results() {
               Top Strengths
             </h3>
             <div className="flex flex-wrap gap-3">
-              {strengths.map(s => (
-                <div key={s} className="px-4 py-2.5 bg-white border border-border/50 rounded-xl shadow-sm font-bold text-sm text-foreground hover:border-orange-200 transition-colors cursor-default">
+              {topStrengths.map(s => (
+                <div key={s} data-testid={`text-strength-${s}`} className="px-4 py-2.5 bg-white border border-border/50 rounded-xl shadow-sm font-bold text-sm text-foreground hover:border-orange-200 transition-colors cursor-default">
                   {s}
                 </div>
               ))}
@@ -156,8 +187,8 @@ export default function Results() {
               Core Values
             </h3>
             <div className="flex flex-wrap gap-3">
-              {values.map(v => (
-                <div key={v} className="px-4 py-2.5 bg-orange-50/50 text-orange-600 border border-orange-200/50 rounded-xl font-bold text-sm hover:bg-orange-50 transition-colors cursor-default">
+              {topValues.map(v => (
+                <div key={v} data-testid={`text-value-${v}`} className="px-4 py-2.5 bg-orange-50/50 text-orange-600 border border-orange-200/50 rounded-xl font-bold text-sm hover:bg-orange-50 transition-colors cursor-default">
                   {v}
                 </div>
               ))}
@@ -165,7 +196,6 @@ export default function Results() {
           </motion.div>
         </div>
 
-        {/* Career Matches */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
@@ -174,15 +204,15 @@ export default function Results() {
         >
           <div className="mb-10 text-center">
             <h2 className="text-3xl font-bold mb-3 tracking-tight">Recommended Career Paths</h2>
-            <p className="text-lg text-muted-foreground font-medium">Based on an 85%+ alignment with your overall profile.</p>
+            <p className="text-lg text-muted-foreground font-medium">Matched against your combined interest, personality, and strength profile.</p>
           </div>
           
           <div className="grid md:grid-cols-2 lg:grid-cols-2 gap-6 md:gap-8">
-            {careers.map((career, i) => (
-              <div key={i} className="bg-white rounded-[2rem] border border-border/50 shadow-sm hover:shadow-xl hover:border-orange-200/50 transition-all duration-300 p-8 flex flex-col h-full group cursor-pointer hover:-translate-y-1">
+            {data.careerMatches.map((career, i) => (
+              <div key={i} data-testid={`card-career-${i}`} className="bg-white rounded-[2rem] border border-border/50 shadow-sm hover:shadow-xl hover:border-orange-200/50 transition-all duration-300 p-8 flex flex-col h-full group cursor-pointer hover:-translate-y-1">
                 <div className="flex justify-between items-start mb-6">
                   <div>
-                    <h3 className="text-2xl font-bold mb-3 text-foreground tracking-tight">{career.title}</h3>
+                    <h3 className="text-2xl font-bold mb-3 text-foreground tracking-tight">{career.name}</h3>
                     <div className="flex flex-wrap gap-2 mt-2">
                       {career.tags.map(tag => (
                         <span key={tag} className="text-xs font-bold bg-secondary text-muted-foreground px-3 py-1.5 rounded-lg">
@@ -192,13 +222,13 @@ export default function Results() {
                     </div>
                   </div>
                   <div className="flex flex-col items-end shrink-0 ml-4">
-                    <div className="text-3xl font-black text-primary">{career.match}%</div>
+                    <div className="text-3xl font-black text-primary">{career.matchPercentage}%</div>
                     <div className="text-xs text-muted-foreground font-bold uppercase tracking-wider mt-1">Match</div>
                   </div>
                 </div>
                 
                 <p className="text-base text-muted-foreground mb-8 flex-1 font-medium leading-relaxed">
-                  {career.desc}
+                  {career.description}
                 </p>
                 
                 <div className="pt-6 border-t border-border/50 flex justify-between items-center text-sm font-bold text-foreground group-hover:text-primary transition-colors">

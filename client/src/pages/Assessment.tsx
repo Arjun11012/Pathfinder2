@@ -1,88 +1,18 @@
 import { useState, useMemo } from "react";
 import { Navbar } from "@/components/Navbar";
-import { useLocation } from "wouter";
+import { useLocation, useSearch } from "wouter";
+import { useQuery, useMutation } from "@tanstack/react-query";
 import { motion, AnimatePresence } from "framer-motion";
-import { ArrowLeft, ArrowRight, CheckCircle2 } from "lucide-react";
+import { ArrowLeft, ArrowRight, CheckCircle2, Loader2 } from "lucide-react";
+import { apiRequest } from "@/lib/queryClient";
 
-// Full list of assessment questions
-const MOCK_QUESTIONS = [
-  // Interests - Realistic
-  { id: 1, text: "I enjoy working with tools, machines, or equipment to build or fix things." },
-  { id: 2, text: "I prefer hands-on work over working at a desk with paperwork." },
-  { id: 3, text: "I like activities that involve physical coordination and working with my hands." },
-  
-  // Interests - Investigative
-  { id: 4, text: "I enjoy solving complex scientific or mathematical problems that require deep thinking." },
-  { id: 5, text: "I like conducting research or experiments to discover how things work." },
-  { id: 6, text: "I am naturally curious and enjoy analyzing data to find patterns and insights." },
-  
-  // Interests - Artistic
-  { id: 7, text: "I enjoy creating art, music, writing, or other forms of creative expression." },
-  { id: 8, text: "I like working on projects where I can use my imagination and originality." },
-  { id: 9, text: "I prefer unstructured, creative work over routine tasks with clear procedures." },
-  
-  // Interests - Social
-  { id: 10, text: "I enjoy helping people solve their problems or overcome challenges." },
-  { id: 11, text: "I like teaching, training, or mentoring others to help them grow." },
-  { id: 12, text: "I feel fulfilled when I can make a positive difference in someone's life." },
-  
-  // Interests - Enterprising
-  { id: 13, text: "I enjoy leading teams and taking charge of projects to achieve goals." },
-  { id: 14, text: "I like persuading others and influencing decisions or outcomes." },
-  { id: 15, text: "I am motivated by competition, achievement, and taking on new challenges." },
-  
-  // Interests - Conventional
-  { id: 16, text: "I prefer working with clear procedures, guidelines, and established systems." },
-  { id: 17, text: "I enjoy organizing data, maintaining accurate records, and managing details." },
-  { id: 18, text: "I like working with numbers, spreadsheets, and detailed information." },
-  
-  // Personality - Openness
-  { id: 19, text: "I actively seek out new experiences and enjoy learning about unfamiliar topics." },
-  { id: 20, text: "I have a vivid imagination and like to think creatively about possibilities." },
-  { id: 21, text: "I am curious about many different subjects and enjoy intellectual discussions." },
-  
-  // Personality - Conscientiousness
-  { id: 22, text: "I am highly organized and like to plan ahead to ensure everything is done properly." },
-  { id: 23, text: "I pay close attention to details and take pride in producing high-quality work." },
-  { id: 24, text: "I am disciplined and complete tasks promptly without procrastinating." },
-  
-  // Personality - Extraversion
-  { id: 25, text: "I feel energized when I'm around other people and enjoy social interactions." },
-  { id: 26, text: "I am comfortable starting conversations and meeting new people." },
-  { id: 27, text: "I don't mind being the center of attention and enjoy leading group discussions." },
-  
-  // Personality - Agreeableness
-  { id: 28, text: "I am naturally sympathetic and can easily understand others' feelings and perspectives." },
-  { id: 29, text: "I am cooperative and prefer harmony over conflict in relationships." },
-  { id: 30, text: "I often put others' needs before my own and genuinely care about their well-being." },
-  
-  // Personality - Stability
-  { id: 31, text: "I remain calm and composed even in stressful or challenging situations." },
-  { id: 32, text: "I don't get easily stressed or anxious about problems or uncertainties." },
-  { id: 33, text: "I can handle pressure well and maintain my emotional balance during difficult times." },
-  
-  // Strengths
-  { id: 34, text: "I am skilled at breaking down complex problems into smaller parts and finding logical solutions." },
-  { id: 35, text: "I can explain difficult concepts clearly and adapt my communication style to different audiences." },
-  { id: 36, text: "I am comfortable working with numbers, statistics, and mathematical calculations." },
-  { id: 37, text: "I can easily visualize three-dimensional objects and understand spatial relationships." },
-  { id: 38, text: "People find it easy to talk to me, and I build rapport quickly with others." },
-  { id: 39, text: "I pick up new software, tools, and technologies quickly and enjoy learning technical skills." },
-  { id: 40, text: "I frequently come up with original ideas and innovative solutions to problems." },
-  { id: 41, text: "I excel at organizing my workspace, managing my time, and keeping systems running smoothly." },
-  { id: 42, text: "People naturally look to me for guidance and direction when working in groups." },
-  { id: 43, text: "I notice small errors and inconsistencies that others often overlook." },
-  
-  // Values
-  { id: 44, text: "It is important to me to accomplish challenging goals and see tangible results from my work." },
-  { id: 45, text: "I prefer having the freedom to make my own decisions without constant supervision." },
-  { id: 46, text: "Being recognized and respected for my expertise and accomplishments matters to me." },
-  { id: 47, text: "Building strong, positive relationships with colleagues is essential to my job satisfaction." },
-  { id: 48, text: "I value a low-stress work environment with good work-life balance." },
-  { id: 49, text: "I want my work to contribute to making the world a better place and helping others." },
-  { id: 50, text: "Job stability, steady income, and long-term security are top priorities for me." },
-  { id: 51, text: "I need variety and new challenges in my daily tasks to stay engaged and motivated." }
-];
+interface QuestionItem {
+  id: number;
+  text: string;
+  orderIndex: number;
+  dimensionName: string;
+  dimensionType: string;
+}
 
 const OPTIONS = [
   { value: 1, label: "Strongly Disagree" },
@@ -96,23 +26,32 @@ const QUESTIONS_PER_PAGE = 5;
 
 export default function Assessment() {
   const [, setLocation] = useLocation();
+  const search = useSearch();
+  const params = new URLSearchParams(search);
+  const submissionId = parseInt(params.get("sid") || "0");
+
   const [currentPage, setCurrentPage] = useState(0);
   const [answers, setAnswers] = useState<Record<number, number>>({});
-  
-  const totalPages = Math.ceil(MOCK_QUESTIONS.length / QUESTIONS_PER_PAGE);
-  
-  // Get questions for the current page
+  const [submitting, setSubmitting] = useState(false);
+
+  const { data, isLoading, error } = useQuery<{ questions: QuestionItem[]; totalCount: number }>({
+    queryKey: ["/api/questions"],
+  });
+
+  const allQuestions = data?.questions || [];
+  const totalPages = Math.ceil(allQuestions.length / QUESTIONS_PER_PAGE);
+
   const currentQuestions = useMemo(() => {
     const start = currentPage * QUESTIONS_PER_PAGE;
-    return MOCK_QUESTIONS.slice(start, start + QUESTIONS_PER_PAGE);
-  }, [currentPage]);
-  
-  const progress = (Object.keys(answers).length / MOCK_QUESTIONS.length) * 100;
-  
+    return allQuestions.slice(start, start + QUESTIONS_PER_PAGE);
+  }, [currentPage, allQuestions]);
+
+  const progress = allQuestions.length > 0 ? (Object.keys(answers).length / allQuestions.length) * 100 : 0;
+
   const handleSelect = (questionId: number, value: number) => {
     setAnswers(prev => ({ ...prev, [questionId]: value }));
   };
-  
+
   const handlePrevious = () => {
     if (currentPage > 0) {
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -120,23 +59,82 @@ export default function Assessment() {
     }
   };
 
-  const handleNext = () => {
+  const handleNext = async () => {
     if (currentPage < totalPages - 1) {
       window.scrollTo({ top: 0, behavior: 'smooth' });
       setCurrentPage(prev => prev + 1);
     } else {
-      setLocation("/results");
+      setSubmitting(true);
+      try {
+        const answerPayload = Object.entries(answers).map(([qId, score]) => ({
+          questionId: parseInt(qId),
+          scoreValue: score,
+        }));
+
+        await apiRequest("POST", "/api/submit-answers", {
+          submissionId,
+          answers: answerPayload,
+        });
+
+        setLocation(`/results?sid=${submissionId}`);
+      } catch (err) {
+        console.error("Submit failed:", err);
+        setSubmitting(false);
+      }
     }
   };
 
-  // Check if all questions on the current page are answered
   const isPageComplete = currentQuestions.every(q => answers[q.id] !== undefined);
+
+  if (!submissionId) {
+    return (
+      <div className="min-h-screen flex flex-col bg-grid-pattern">
+        <Navbar />
+        <main className="flex-1 flex items-center justify-center">
+          <div className="text-center p-8">
+            <h2 className="text-2xl font-bold mb-4">No Assessment Session</h2>
+            <p className="text-muted-foreground mb-6">Please start from the instructions page to begin your assessment.</p>
+            <button
+              onClick={() => setLocation("/instructions")}
+              className="bg-primary text-primary-foreground font-bold px-8 py-3 rounded-full shadow-lg"
+            >
+              Go to Instructions
+            </button>
+          </div>
+        </main>
+      </div>
+    );
+  }
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen flex flex-col bg-grid-pattern">
+        <Navbar />
+        <main className="flex-1 flex items-center justify-center">
+          <Loader2 className="h-10 w-10 animate-spin text-primary" />
+        </main>
+      </div>
+    );
+  }
+
+  if (error || allQuestions.length === 0) {
+    return (
+      <div className="min-h-screen flex flex-col bg-grid-pattern">
+        <Navbar />
+        <main className="flex-1 flex items-center justify-center">
+          <div className="text-center p-8">
+            <h2 className="text-2xl font-bold mb-4">Unable to Load Questions</h2>
+            <p className="text-muted-foreground">Please try refreshing the page.</p>
+          </div>
+        </main>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen flex flex-col bg-grid-pattern">
       <Navbar />
       
-      {/* Progress Header */}
       <div className="w-full bg-white/80 backdrop-blur-md border-b border-border/40 sticky top-20 z-40">
         <div className="h-2 w-full bg-secondary overflow-hidden">
           <motion.div 
@@ -149,7 +147,7 @@ export default function Assessment() {
         <div className="container mx-auto px-4 py-4 flex justify-between text-sm font-bold text-muted-foreground uppercase tracking-wider">
           <span>Page {currentPage + 1} of {totalPages}</span>
           <span className="flex items-center gap-2">
-            <span className="text-foreground">{Object.keys(answers).length}</span> / {MOCK_QUESTIONS.length} Answered
+            <span className="text-foreground">{Object.keys(answers).length}</span> / {allQuestions.length} Answered
           </span>
         </div>
       </div>
@@ -173,6 +171,7 @@ export default function Assessment() {
                 return (
                   <div 
                     key={question.id} 
+                    data-testid={`card-question-${question.id}`}
                     className={`bg-white rounded-[2rem] shadow-sm border p-8 md:p-12 transition-all duration-300 ${
                       isAnswered ? "border-orange-200/50 bg-orange-50/10" : "border-border/50 hover:border-orange-200/50 hover:shadow-md"
                     }`}
@@ -194,6 +193,7 @@ export default function Assessment() {
                         return (
                           <button
                             key={opt.value}
+                            data-testid={`button-option-${question.id}-${opt.value}`}
                             onClick={() => handleSelect(question.id, opt.value)}
                             className={`flex-1 py-4 px-3 rounded-2xl border-2 transition-all duration-300 flex flex-col items-center gap-3 group ${
                               isSelected 
@@ -220,9 +220,9 @@ export default function Assessment() {
           </AnimatePresence>
         </div>
         
-        {/* Navigation Controls */}
         <div className="w-full max-w-4xl flex justify-between mt-12 mb-8 bg-white p-5 rounded-full border border-border/50 shadow-lg sticky bottom-6 z-40">
           <button
+            data-testid="button-previous"
             onClick={handlePrevious}
             disabled={currentPage === 0}
             className="inline-flex items-center justify-center font-bold transition-all focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50 text-muted-foreground hover:text-foreground h-14 px-8 rounded-full hover:bg-secondary"
@@ -231,15 +231,22 @@ export default function Assessment() {
           </button>
           
           <button
+            data-testid="button-next"
             onClick={handleNext}
-            disabled={!isPageComplete}
+            disabled={!isPageComplete || submitting}
             className={`inline-flex items-center justify-center text-base font-bold transition-all focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50 h-14 px-10 rounded-full ${
               isPageComplete 
                 ? "bg-primary text-primary-foreground shadow-lg shadow-orange-500/25 hover:shadow-xl hover:shadow-orange-500/30 hover:-translate-y-0.5" 
                 : "bg-secondary text-muted-foreground"
             }`}
           >
-            {currentPage === totalPages - 1 ? "Complete Assessment" : "Next Page"} <ArrowRight className="ml-3 h-5 w-5" />
+            {submitting ? (
+              <><Loader2 className="mr-3 h-5 w-5 animate-spin" /> Submitting...</>
+            ) : currentPage === totalPages - 1 ? (
+              <>Complete Assessment <ArrowRight className="ml-3 h-5 w-5" /></>
+            ) : (
+              <>Next Page <ArrowRight className="ml-3 h-5 w-5" /></>
+            )}
           </button>
         </div>
       </main>
