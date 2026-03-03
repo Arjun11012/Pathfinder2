@@ -91,9 +91,6 @@ export async function registerRoutes(
       if (!submission) {
         return res.status(404).json({ message: "Submission not found" });
       }
-      if (submission.completed) {
-        return res.status(400).json({ message: "Submission already completed" });
-      }
 
       const allQuestions = await storage.getActiveQuestions();
       if (answerData.length !== allQuestions.length) {
@@ -101,6 +98,10 @@ export async function registerRoutes(
           message: `Expected ${allQuestions.length} answers, received ${answerData.length}`,
         });
       }
+
+      await storage.deleteAnswersBySubmission(submissionId);
+      await storage.deleteResultBySubmission(submissionId);
+      await storage.resetSubmissionCompletion(submissionId);
 
       await storage.insertAnswers(submissionId, answerData);
 

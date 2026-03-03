@@ -1,5 +1,5 @@
 import { drizzle } from "drizzle-orm/node-postgres";
-import { eq, asc } from "drizzle-orm";
+import { eq, asc, and } from "drizzle-orm";
 import {
   dimensionTypes, dimensions, questions, submissions,
   answers, assessmentResults,
@@ -21,6 +21,9 @@ export interface IStorage {
   createSubmission(data: InsertSubmission): Promise<Submission>;
   getSubmission(id: number): Promise<Submission | undefined>;
   markSubmissionComplete(id: number): Promise<void>;
+  resetSubmissionCompletion(id: number): Promise<void>;
+  deleteAnswersBySubmission(submissionId: number): Promise<void>;
+  deleteResultBySubmission(submissionId: number): Promise<void>;
   insertAnswers(submissionId: number, answerData: { questionId: number; scoreValue: number }[]): Promise<void>;
   saveResult(submissionId: number, scores: any, normalized: any, topDims: any, careers: any): Promise<AssessmentResult>;
   getResult(submissionId: number): Promise<AssessmentResult | undefined>;
@@ -51,6 +54,18 @@ export class DatabaseStorage implements IStorage {
 
   async markSubmissionComplete(id: number): Promise<void> {
     await db.update(submissions).set({ completed: true }).where(eq(submissions.id, id));
+  }
+
+  async resetSubmissionCompletion(id: number): Promise<void> {
+    await db.update(submissions).set({ completed: false }).where(eq(submissions.id, id));
+  }
+
+  async deleteAnswersBySubmission(submissionId: number): Promise<void> {
+    await db.delete(answers).where(eq(answers.submissionId, submissionId));
+  }
+
+  async deleteResultBySubmission(submissionId: number): Promise<void> {
+    await db.delete(assessmentResults).where(eq(assessmentResults.submissionId, submissionId));
   }
 
   async insertAnswers(submissionId: number, answerData: { questionId: number; scoreValue: number }[]): Promise<void> {

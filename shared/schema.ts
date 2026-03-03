@@ -53,6 +53,12 @@ export const assessmentResults = pgTable("assessment_results", {
 export const insertSubmissionSchema = createInsertSchema(submissions).pick({
   userName: true,
   userEmail: true,
+}).refine(data => data.userName.trim().length >= 2, {
+  message: "Name must be at least 2 characters",
+  path: ["userName"],
+}).refine(data => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.userEmail), {
+  message: "Please enter a valid email address",
+  path: ["userEmail"],
 });
 
 export const submitAnswersSchema = z.object({

@@ -1,3 +1,5 @@
+import { Link } from "wouter";
+
 export function Footer() {
   return (
     <footer className="border-t bg-muted/20 mt-20">
@@ -17,24 +19,20 @@ export function Footer() {
           <div>
             <h4 className="font-semibold mb-4">Assessment</h4>
             <ul className="space-y-2 text-sm text-muted-foreground">
-              <li><a href="#" className="hover:text-foreground transition-colors">How it works</a></li>
-              <li><a href="#" className="hover:text-foreground transition-colors">Scientific methodology</a></li>
-              <li><a href="#" className="hover:text-foreground transition-colors">Career database</a></li>
-              <li><a href="#" className="hover:text-foreground transition-colors">Pricing</a></li>
+              <li><Link href="/" className="hover:text-foreground transition-colors">How it works</Link></li>
+              <li><Link href="/instructions" className="hover:text-foreground transition-colors">Take assessment</Link></li>
             </ul>
           </div>
           <div>
-            <h4 className="font-semibold mb-4">Legal</h4>
+            <h4 className="font-semibold mb-4">Navigation</h4>
             <ul className="space-y-2 text-sm text-muted-foreground">
-              <li><a href="#" className="hover:text-foreground transition-colors">Privacy Policy</a></li>
-              <li><a href="#" className="hover:text-foreground transition-colors">Terms of Service</a></li>
-              <li><a href="#" className="hover:text-foreground transition-colors">Cookie Policy</a></li>
-              <li><a href="#" className="hover:text-foreground transition-colors">Contact Support</a></li>
+              <li><Link href="/" className="hover:text-foreground transition-colors">Home</Link></li>
+              <li><Link href="/instructions" className="hover:text-foreground transition-colors">Get started</Link></li>
             </ul>
           </div>
         </div>
         <div className="mt-12 pt-8 border-t flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-muted-foreground">
-          <p>© {new Date().getFullYear()} PsychoAssess. All rights reserved.</p>
+          <p>&copy; {new Date().getFullYear()} PsychoAssess. All rights reserved.</p>
         </div>
       </div>
     </footer>

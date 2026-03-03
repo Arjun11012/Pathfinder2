@@ -1,9 +1,9 @@
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { RadarChartComponent } from "@/components/RadarChartComponent";
-import { CheckCircle2, ChevronRight, Award, Compass, Star, Loader2 } from "lucide-react";
+import { CheckCircle2, ChevronRight, Award, Compass, Star, Loader2, RefreshCw } from "lucide-react";
 import { motion } from "framer-motion";
-import { useSearch } from "wouter";
+import { useLocation, useSearch } from "wouter";
 import { useQuery } from "@tanstack/react-query";
 
 interface ResultData {
@@ -27,6 +27,7 @@ function buildRadarData(scores: Record<string, number>) {
 }
 
 export default function Results() {
+  const [, setLocation] = useLocation();
   const search = useSearch();
   const params = new URLSearchParams(search);
   const submissionId = params.get("sid");
@@ -35,6 +36,28 @@ export default function Results() {
     queryKey: [`/api/results/${submissionId}`],
     enabled: !!submissionId,
   });
+
+  if (!submissionId) {
+    return (
+      <div className="min-h-screen flex flex-col bg-grid-pattern">
+        <Navbar />
+        <main className="flex-1 flex items-center justify-center">
+          <div className="text-center p-8">
+            <h2 className="text-2xl font-bold mb-4">No Results Available</h2>
+            <p className="text-muted-foreground mb-6">Please complete the assessment to view your results.</p>
+            <button
+              data-testid="button-go-instructions"
+              onClick={() => setLocation("/instructions")}
+              className="bg-primary text-primary-foreground font-bold px-8 py-3 rounded-full shadow-lg"
+            >
+              Start Assessment
+            </button>
+          </div>
+        </main>
+        <Footer />
+      </div>
+    );
+  }
 
   if (isLoading) {
     return (
@@ -57,9 +80,17 @@ export default function Results() {
         <main className="flex-1 flex items-center justify-center">
           <div className="text-center p-8">
             <h2 className="text-2xl font-bold mb-4">Results Not Found</h2>
-            <p className="text-muted-foreground">Please complete the assessment first.</p>
+            <p className="text-muted-foreground mb-6">Please complete the assessment first.</p>
+            <button
+              data-testid="button-go-instructions-error"
+              onClick={() => setLocation("/instructions")}
+              className="bg-primary text-primary-foreground font-bold px-8 py-3 rounded-full shadow-lg"
+            >
+              Start Assessment
+            </button>
           </div>
         </main>
+        <Footer />
       </div>
     );
   }
@@ -209,7 +240,7 @@ export default function Results() {
           
           <div className="grid md:grid-cols-2 lg:grid-cols-2 gap-6 md:gap-8">
             {data.careerMatches.map((career, i) => (
-              <div key={i} data-testid={`card-career-${i}`} className="bg-white rounded-[2rem] border border-border/50 shadow-sm hover:shadow-xl hover:border-orange-200/50 transition-all duration-300 p-8 flex flex-col h-full group cursor-pointer hover:-translate-y-1">
+              <div key={i} data-testid={`card-career-${i}`} className="bg-white rounded-[2rem] border border-border/50 shadow-sm hover:shadow-xl hover:border-orange-200/50 transition-all duration-300 p-8 flex flex-col h-full group hover:-translate-y-1">
                 <div className="flex justify-between items-start mb-6">
                   <div>
                     <h3 className="text-2xl font-bold mb-3 text-foreground tracking-tight">{career.name}</h3>
@@ -227,19 +258,27 @@ export default function Results() {
                   </div>
                 </div>
                 
-                <p className="text-base text-muted-foreground mb-8 flex-1 font-medium leading-relaxed">
+                <p className="text-base text-muted-foreground flex-1 font-medium leading-relaxed">
                   {career.description}
                 </p>
-                
-                <div className="pt-6 border-t border-border/50 flex justify-between items-center text-sm font-bold text-foreground group-hover:text-primary transition-colors">
-                  View Details 
-                  <div className="w-8 h-8 rounded-full bg-secondary flex items-center justify-center group-hover:bg-orange-50 transition-colors">
-                    <ChevronRight className="w-4 h-4 text-muted-foreground group-hover:text-primary transition-transform group-hover:translate-x-0.5" />
-                  </div>
-                </div>
               </div>
             ))}
           </div>
+        </motion.div>
+
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.6 }}
+          className="relative z-10 mt-16 flex justify-center"
+        >
+          <button
+            data-testid="button-retake"
+            onClick={() => setLocation("/instructions")}
+            className="inline-flex items-center justify-center font-bold transition-all bg-white border border-border/50 text-foreground hover:border-orange-200 hover:bg-orange-50/30 h-14 px-10 rounded-full shadow-sm hover:shadow-md"
+          >
+            <RefreshCw className="mr-3 h-5 w-5" /> Retake Assessment
+          </button>
         </motion.div>
 
       </main>

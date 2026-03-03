@@ -1,9 +1,10 @@
 import { useState, useMemo } from "react";
 import { Navbar } from "@/components/Navbar";
+import { Footer } from "@/components/Footer";
 import { useLocation, useSearch } from "wouter";
-import { useQuery, useMutation } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { motion, AnimatePresence } from "framer-motion";
-import { ArrowLeft, ArrowRight, CheckCircle2, Loader2 } from "lucide-react";
+import { ArrowLeft, ArrowRight, CheckCircle2, Loader2, AlertCircle } from "lucide-react";
 import { apiRequest } from "@/lib/queryClient";
 
 interface QuestionItem {
@@ -33,6 +34,7 @@ export default function Assessment() {
   const [currentPage, setCurrentPage] = useState(0);
   const [answers, setAnswers] = useState<Record<number, number>>({});
   const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState("");
 
   const { data, isLoading, error } = useQuery<{ questions: QuestionItem[]; totalCount: number }>({
     queryKey: ["/api/questions"],
@@ -65,6 +67,7 @@ export default function Assessment() {
       setCurrentPage(prev => prev + 1);
     } else {
       setSubmitting(true);
+      setSubmitError("");
       try {
         const answerPayload = Object.entries(answers).map(([qId, score]) => ({
           questionId: parseInt(qId),
@@ -77,8 +80,8 @@ export default function Assessment() {
         });
 
         setLocation(`/results?sid=${submissionId}`);
-      } catch (err) {
-        console.error("Submit failed:", err);
+      } catch (err: any) {
+        setSubmitError("Failed to submit your answers. Please try again.");
         setSubmitting(false);
       }
     }
@@ -95,6 +98,7 @@ export default function Assessment() {
             <h2 className="text-2xl font-bold mb-4">No Assessment Session</h2>
             <p className="text-muted-foreground mb-6">Please start from the instructions page to begin your assessment.</p>
             <button
+              data-testid="button-go-instructions"
               onClick={() => setLocation("/instructions")}
               className="bg-primary text-primary-foreground font-bold px-8 py-3 rounded-full shadow-lg"
             >
@@ -102,6 +106,7 @@ export default function Assessment() {
             </button>
           </div>
         </main>
+        <Footer />
       </div>
     );
   }
@@ -113,6 +118,7 @@ export default function Assessment() {
         <main className="flex-1 flex items-center justify-center">
           <Loader2 className="h-10 w-10 animate-spin text-primary" />
         </main>
+        <Footer />
       </div>
     );
   }
@@ -127,6 +133,7 @@ export default function Assessment() {
             <p className="text-muted-foreground">Please try refreshing the page.</p>
           </div>
         </main>
+        <Footer />
       </div>
     );
   }
@@ -220,36 +227,45 @@ export default function Assessment() {
           </AnimatePresence>
         </div>
         
-        <div className="w-full max-w-4xl flex justify-between mt-12 mb-8 bg-white p-5 rounded-full border border-border/50 shadow-lg sticky bottom-6 z-40">
-          <button
-            data-testid="button-previous"
-            onClick={handlePrevious}
-            disabled={currentPage === 0}
-            className="inline-flex items-center justify-center font-bold transition-all focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50 text-muted-foreground hover:text-foreground h-14 px-8 rounded-full hover:bg-secondary"
-          >
-            <ArrowLeft className="mr-3 h-5 w-5" /> Previous
-          </button>
-          
-          <button
-            data-testid="button-next"
-            onClick={handleNext}
-            disabled={!isPageComplete || submitting}
-            className={`inline-flex items-center justify-center text-base font-bold transition-all focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50 h-14 px-10 rounded-full ${
-              isPageComplete 
-                ? "bg-primary text-primary-foreground shadow-lg shadow-orange-500/25 hover:shadow-xl hover:shadow-orange-500/30 hover:-translate-y-0.5" 
-                : "bg-secondary text-muted-foreground"
-            }`}
-          >
-            {submitting ? (
-              <><Loader2 className="mr-3 h-5 w-5 animate-spin" /> Submitting...</>
-            ) : currentPage === totalPages - 1 ? (
-              <>Complete Assessment <ArrowRight className="ml-3 h-5 w-5" /></>
-            ) : (
-              <>Next Page <ArrowRight className="ml-3 h-5 w-5" /></>
-            )}
-          </button>
+        <div className="w-full max-w-4xl mt-12 mb-8 sticky bottom-6 z-40">
+          {submitError && (
+            <div className="flex items-center gap-3 bg-red-50 border border-red-200 text-red-600 rounded-2xl px-6 py-3 mb-4 font-medium text-sm">
+              <AlertCircle className="w-5 h-5 shrink-0" />
+              {submitError}
+            </div>
+          )}
+          <div className="flex justify-between bg-white p-5 rounded-full border border-border/50 shadow-lg">
+            <button
+              data-testid="button-previous"
+              onClick={handlePrevious}
+              disabled={currentPage === 0}
+              className="inline-flex items-center justify-center font-bold transition-all focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50 text-muted-foreground hover:text-foreground h-14 px-8 rounded-full hover:bg-secondary"
+            >
+              <ArrowLeft className="mr-3 h-5 w-5" /> Previous
+            </button>
+            
+            <button
+              data-testid="button-next"
+              onClick={handleNext}
+              disabled={!isPageComplete || submitting}
+              className={`inline-flex items-center justify-center text-base font-bold transition-all focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50 h-14 px-10 rounded-full ${
+                isPageComplete 
+                  ? "bg-primary text-primary-foreground shadow-lg shadow-orange-500/25 hover:shadow-xl hover:shadow-orange-500/30 hover:-translate-y-0.5" 
+                  : "bg-secondary text-muted-foreground"
+              }`}
+            >
+              {submitting ? (
+                <><Loader2 className="mr-3 h-5 w-5 animate-spin" /> Submitting...</>
+              ) : currentPage === totalPages - 1 ? (
+                <>Complete Assessment <ArrowRight className="ml-3 h-5 w-5" /></>
+              ) : (
+                <>Next Page <ArrowRight className="ml-3 h-5 w-5" /></>
+              )}
+            </button>
+          </div>
         </div>
       </main>
+      <Footer />
     </div>
   );
 }
