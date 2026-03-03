@@ -1,0 +1,246 @@
+I am strong in React but I am new to Node.js and Express.
+
+I want you to generate a complete, detailed, step-by-step technical guide explaining how this entire backend application is built from scratch.
+
+This guide must teach me in a structured way so I can confidently explain the project in an interview.
+
+Do not assume prior backend knowledge.
+
+Explain everything clearly but technically.
+
+PART 1: Backend Fundamentals
+
+Start from absolute basics:
+
+What is Node.js?
+
+What is Express?
+
+How Node handles requests (event loop concept simplified)
+
+What is REST API?
+
+What is middleware?
+
+What is JSON handling in Express?
+
+What is routing?
+
+What is MVC pattern?
+
+What is modular backend architecture?
+
+Explain these concepts in a practical way connected to my project.
+
+PART 2: Building This Application from Scratch (Step-by-Step)
+
+Explain in sequence:
+
+How to initialize a Node project
+
+Installing dependencies
+
+Creating server.js
+
+Setting up Express server
+
+Enabling CORS
+
+Parsing JSON body
+
+Creating routes folder
+
+Creating controllers
+
+Creating services
+
+Creating models
+
+Connecting to database
+
+Creating API endpoint
+
+Handling POST request
+
+How data flows from React to backend
+
+How backend processes data
+
+How backend sends response
+
+Explain each file’s responsibility and include code snippets with explanation line-by-line.
+
+PART 3: Core Logic Breakdown
+
+Explain deeply:
+
+A. Question Categorization Logic
+
+dimension_type
+
+dimension mapping
+
+why it is designed this way
+
+B. Scoring Engine Logic
+
+Likert scale accumulation
+
+Looping through answers
+
+Normalization logic
+
+Why normalization is required
+
+Edge case handling
+
+C. Career Matching Algorithm
+
+Interest weight system
+
+Strength bonus logic
+
+Weighted scoring formula
+
+Sorting algorithm
+
+Final ranking logic
+
+Explain mathematically how match % is calculated.
+
+PART 4: Full Request Lifecycle
+
+Explain what happens when:
+
+User clicks "Submit Assessment"
+
+Step-by-step:
+
+React sends request
+
+Express receives it
+
+Middleware processes it
+
+Controller calls service
+
+Service calculates scores
+
+Service calculates career match
+
+Response returned
+
+React updates UI
+
+Explain clearly so I can narrate this confidently.
+
+PART 5: Folder Structure Explanation
+
+Explain:
+
+backend/
+
+server.js
+
+routes/
+
+controllers/
+
+services/
+
+models/
+
+config/
+
+Explain why this structure is professional and scalable.
+
+PART 6: Common Interview Questions Based on This Project
+
+Generate:
+
+25 technical interview questions
+
+With detailed model answers
+
+Based on my project architecture
+
+Node/Express concepts
+
+REST API concepts
+
+Scoring logic explanation
+
+Scalability concepts
+
+PART 7: 50+ Mini Projects Roadmap
+
+Create a structured roadmap with at least 50 mini-projects divided into levels:
+
+Level 1: Backend Basics (Express fundamentals)
+Level 2: Database Integration
+Level 3: Authentication & Security
+Level 4: Advanced Backend Concepts
+Level 5: Full-stack Integration
+Level 6: Scalable Architecture
+Level 7: Algorithmic Systems
+Level 8: Real-world SaaS features
+
+For each mini-project:
+
+Project name
+
+What it teaches
+
+Skills gained
+
+Why it is important for interviews
+
+Estimated difficulty level
+
+The roadmap must gradually build toward mastering a system like my psychometric assessment app.
+
+PART 8: Improvement Plan for 30 Days
+
+Create a 30-day plan to:
+
+Gain backend confidence
+
+Practice mini projects
+
+Understand architecture deeply
+
+Be interview-ready
+
+Make it realistic and structured.
+
+OUTPUT FORMAT REQUIREMENTS
+
+The response must:
+
+Be highly structured
+
+Use headings and subheadings
+
+Include code snippets
+
+Include diagrams (ASCII diagrams if needed)
+
+Be at least 4000+ words
+
+Be formatted as a downloadable technical guide (PDF or DOC format)
+
+The goal is to make me technically strong enough to explain and defend this full-stack application confidently in front of HR or a technical panel.
+
+Why This Prompt Is Powerful
+
+This forces Replit to:
+
+Teach you backend properly
+
+Explain your exact project logic
+
+Prepare you for interviews
+
+Give you hands-on roadmap
+
+Turn weakness into strength
