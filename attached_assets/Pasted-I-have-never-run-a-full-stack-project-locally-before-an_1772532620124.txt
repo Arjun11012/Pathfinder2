@@ -1,0 +1,265 @@
+I have never run a full-stack project locally before and I am not familiar with backend setup, project structure, or how frontend and backend run together.
+
+I want a complete beginner-to-intermediate step-by-step guide explaining how to:
+
+Download or export this project from Replit.
+
+Open and set it up in VS Code.
+
+Install all required dependencies.
+
+Run backend server.
+
+Run frontend server.
+
+Connect frontend to backend correctly.
+
+Fix common errors if they appear.
+
+Explain everything assuming I have basic React knowledge but no backend experience.
+
+Do not skip steps.
+
+PART 1: Environment Setup
+
+Explain clearly:
+
+What software I need installed:
+
+Node.js (which version?)
+
+npm
+
+VS Code
+
+PostgreSQL or MongoDB (if required)
+
+How to check Node version:
+
+node -v
+npm -v
+
+How to install missing dependencies.
+
+PART 2: Project Structure Explanation
+
+Explain how a typical full-stack project is structured:
+
+Example:
+
+project-root/
+   frontend/
+   backend/
+
+Explain:
+
+Why frontend and backend are separate
+
+How they communicate via HTTP
+
+What ports are used (3000, 5000, etc.)
+
+What is localhost
+
+PART 3: Import Project into VS Code
+
+Step-by-step:
+
+Download ZIP from Replit.
+
+Extract folder.
+
+Open VS Code.
+
+Click "Open Folder".
+
+Select project root.
+
+Understand folder layout inside VS Code.
+
+PART 4: Backend Setup (Node + Express)
+
+Explain step-by-step:
+
+Navigate to backend folder:
+
+cd backend
+
+Install dependencies:
+
+npm install
+
+What does npm install do?
+
+Explain package.json.
+
+Explain node_modules.
+
+Run backend server:
+
+npm start
+
+or
+
+node server.js
+
+How to verify server is running:
+
+Look for "Server running on port..."
+
+Open browser at http://localhost:5000
+
+Explain common errors:
+
+Port already in use
+
+Module not found
+
+CORS error
+
+PART 5: Frontend Setup (React)
+
+Open new terminal.
+
+Navigate to frontend folder:
+
+cd frontend
+
+Install dependencies:
+
+npm install
+
+Run React app:
+
+npm start
+
+Explain:
+
+What is webpack / Vite
+
+Why React runs on port 3000
+
+How proxy works (if configured)
+
+PART 6: Connecting Frontend to Backend
+
+Explain:
+
+How frontend makes API request:
+
+fetch("http://localhost:5000/api/submit-assessment")
+
+What happens internally.
+
+What is CORS and why it matters.
+
+How to configure CORS in Express.
+
+PART 7: Full Request Flow Explanation
+
+Explain what happens when:
+
+User clicks "Submit Assessment":
+
+React sends HTTP POST
+
+Express receives request
+
+Middleware parses JSON
+
+Controller processes data
+
+Service calculates results
+
+Response sent back
+
+React updates UI
+
+Use a diagram like:
+
+React → Express → Service → Response → React
+
+PART 8: How to Build From Scratch (Educational Mode)
+
+Explain:
+
+If I had to build this entire full-stack app from zero locally, what would be the order?
+
+Create root folder
+
+Initialize backend
+
+Create server
+
+Create API route
+
+Test with Postman
+
+Create frontend
+
+Connect API
+
+Add logic
+
+Test everything
+
+Explain the correct development workflow.
+
+PART 9: Common Beginner Mistakes
+
+List and explain:
+
+Running frontend but backend not running
+
+Wrong port number
+
+Missing npm install
+
+Not using async/await correctly
+
+Forgetting to enable CORS
+
+Incorrect API URL
+
+Environment variable mistakes
+
+PART 10: Interview Confidence Section
+
+Explain how to confidently say:
+
+How I ran the project locally
+
+How frontend and backend communicate
+
+How servers are started
+
+How dependencies are managed
+
+How full-stack environment works
+
+Output Format Requirements
+
+Must be structured
+
+Must include command examples
+
+Must include folder diagrams
+
+Must explain terminology clearly
+
+Must be detailed enough that I can follow step-by-step without confusion
+
+The goal is for me to fully understand how to run and manage this full-stack application locally using VS Code.
+
+Why This Prompt Is Important
+
+This will make you:
+
+Actually understand servers
+
+Actually understand full-stack flow
+
+Not panic if HR asks:
+“How did you run this locally?”
+“How does the backend start?”
+“What happens when the API is called?”
